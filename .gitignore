@@ -1,0 +1,12 @@
+# Archivos de credenciales y tokens de Google
+token.json
+credentials.json
+
+# Archivos de entorno de Python
+__pycache__/
+*.pyc
+.env
+
+# Dependencias (si usas un entorno virtual)
+/venv/
+/env/
