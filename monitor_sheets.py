@@ -62,9 +62,9 @@ SALIENTE_MAPPING = {
     "cedulaServidorSaliente": '{{CIservidorentraga}}',
     "designacionServidorSaliente": '{{designacionentrega}}',
     "motivoEntrega": '{{motivoentrega}}',
-    "nombreServidorEntrante": '{{nombreservidorrecibe}}',
-    "cedulaServidorEntrante": '{{CIservidorrecibe}}',
-    "designacionServidorEntrante": '{{designacionrecibe}}',
+    "nombreServidorRecibe": '{{nombreservidorrecibe}}',
+    "cedulaServidorRecibe": '{{CIservidorrecibe}}',
+    "designacionServidorRecibe": '{{designacionrecibe}}',
 }
 
 # --- Diccionario principal que asigna un mapeo de datos a cada hoja ---
@@ -75,7 +75,6 @@ SHEET_MAPPINGS = {
 }
 
 # --- Mapeo de Anexos (común para todas las hojas) ---
-# El contenido de la columna de la derecha reemplazará al placeholder de la izquierda.
 ANEXOS_MAPPING = {
     '{{anexo1}}': 'Anexo_1', '{{anexo2}}': 'Anexo_2', '{{anexo3}}': 'Anexo_3',
     '{{anexo4}}': 'Anexo_4', '{{anexo5}}': 'Anexo_5', '{{anexo6}}': 'Anexo_6',
@@ -88,18 +87,18 @@ ANEXOS_MAPPING = {
     '{{anexo25}}': 'Anexo_25', '{{anexo26}}': 'Anexo_26', '{{anexo27}}': 'Anexo_27',
     '{{anexo28}}': 'Anexo_28', '{{anexo29}}': 'Anexo_29', '{{anexo30}}': 'Anexo_30',
     '{{anexo31}}': 'Anexo_31', '{{anexo32}}': 'Anexo_32', '{{anexo33}}': 'Anexo_33',
-    '{{anexo_placeholder_34}}': 'Anexo_34', '{{anexo_placeholder_35}}': 'Anexo_35',
-    '{{anexo_placeholder_36}}': 'Anexo_36', '{{anexo_placeholder_37}}': 'Anexo_37',
-    '{{anexo_placeholder_38}}': 'Anexo_38', '{{anexo_placeholder_39}}': 'Anexo_39',
-    '{{anexo_placeholder_40}}': 'Anexo_40', '{{anexo_placeholder_41}}': 'Anexo_41',
-    '{{anexo_placeholder_42}}': 'Anexo_42', '{{anexo_placeholder_43}}': 'Anexo_43',
-    '{{anexo_placeholder_44}}': 'Anexo_44', '{{anexo_placeholder_45}}': 'Anexo_45',
-    '{{anexo_placeholder_46}}': 'Anexo_46', '{{anexo_placeholder_47}}': 'Anexo_47',
-    '{{anexo_placeholder_48}}': 'Anexo_48', '{{anexo_placeholder_49}}': 'Anexo_49',
-    '{{anexo_placeholder_50}}': 'Anexo_50', '{{anexo_placeholder_51}}': 'Anexo_51',
-    '{{anexo_placeholder_52}}': 'Anexo_52', '{{anexo_placeholder_53}}': 'Anexo_53',
-    '{{anexo_placeholder_54}}': 'Anexo_54', '{{anexo_placeholder_55}}': 'Anexo_55',
-    '{{anexo_placeholder_56}}': 'Anexo_56'
+    '{{anexo34}}': 'Anexo_34', '{{anexo35}}': 'Anexo_35',
+    '{{anexo36}}': 'Anexo_36', '{{anexo37}}': 'Anexo_37',
+    '{{anexo38}}': 'Anexo_38', '{{anexo39}}': 'Anexo_39',
+    '{{anexo40}}': 'Anexo_40', '{{anexo41}}': 'Anexo_41',
+    '{{anexo42}}': 'Anexo_42', '{{anexo43}}': 'Anexo_43',
+    '{{anexo44}}': 'Anexo_44', '{{anexo45}}': 'Anexo_45',
+    '{{anexo46}}': 'Anexo_46', '{{anexo47}}': 'Anexo_47',
+    '{{anexo48}}': 'Anexo_48', '{{anexo49}}': 'Anexo_49',
+    '{{anexo50}}': 'Anexo_50', '{{anexo51}}': 'Anexo_51',
+    '{{anexo52}}': 'Anexo_52', '{{anexo53}}': 'Anexo_53',
+    '{{anexo54}}': 'Anexo_54', '{{anexo55}}': 'Anexo_55',
+    '{{anexo56}}': 'Anexo_56'
 }
 
 # Scopes para todas las APIs de Google necesarias
@@ -135,9 +134,9 @@ def send_email(service, to_address, cc_address, subject, message_text, doc_link)
     body = {'raw': raw_message}
     try:
         service.users().messages().send(userId='me', body=body).execute()
-        print(f"   -> 📧 Correo enviado a {to_address} (y a {cc_address} si aplica).")
+        print(f"    -> 📧 Correo enviado a {to_address} (y a {cc_address} si aplica).")
     except HttpError as error:
-        print(f"   -> ❌ Error al enviar correo: {error}")
+        print(f"    -> ❌ Error al enviar correo: {error}")
 
 def to_column_name(index):
     """Convierte un índice de columna basado en cero a notación A1."""
@@ -148,7 +147,7 @@ def to_column_name(index):
         name = chr(65 + modulo) + name
         dividend = (dividend - modulo) // 26
     return name
-
+#llllllllllllllllllllllllllllllllllllllllllllllllllllllllll
 def process_row(drive, sheets, docs, gmail, header, row, row_index, sheet_name, template_id, folder_id):
     """Procesa una fila para generar un documento, enviarlo y actualizar la hoja."""
     print(f'\n📄 Procesando fila {row_index} de la hoja "{sheet_name}"...')
@@ -157,27 +156,31 @@ def process_row(drive, sheets, docs, gmail, header, row, row_index, sheet_name, 
         if 'nombreServidorEntrante' in header: server_name = row[header.index('nombreServidorEntrante')]
         elif 'nombreServidorSaliente' in header: server_name = row[header.index('nombreServidorSaliente')]
     except (ValueError, IndexError):
-        print("   -> 🟡 Advertencia: No se encontraron columnas de nombre de servidor para el título.")
+        print("     -> 🟡 Advertencia: No se encontraron columnas de nombre de servidor para el título.")
+    
     new_doc_title = f"Acta de Entrega - {server_name or f'Fila {row_index}'}"
     copied_file = None
     for attempt in range(3):
         try:
             copied_file = drive.files().copy(fileId=template_id, body={'name': new_doc_title, 'parents': [folder_id]}).execute()
-            print(f"   -> Documento creado con éxito: {copied_file.get('id')}")
+            print(f"     -> Documento creado con éxito: {copied_file.get('id')}")
             break
         except Exception as e:
-            print(f"   -> ⚠️ Intento {attempt + 1} fallido al crear el documento: {e}")
+            print(f"     -> ⚠️ Intento {attempt + 1} fallido al crear el documento: {e}")
             if attempt < 2:
                 time.sleep(2 ** attempt)
             else:
-                print(f"   -> ❌ Error definitivo al crear el documento después de 3 intentos.")
+                print(f"     -> ❌ Error definitivo al crear el documento después de 3 intentos.")
                 return
+
     if not copied_file: return
+
     new_doc_id = copied_file.get('id')
     requests = []
     current_mapping = SHEET_MAPPINGS.get(sheet_name)
+    
     if not current_mapping:
-        print(f"   -> 🟡 Advertencia: No se encontró un mapeo de datos para la hoja '{sheet_name}'.")
+        print(f"     -> 🟡 Advertencia: No se encontró un mapeo de datos para la hoja '{sheet_name}'.")
     else:
         for column_name, placeholder in current_mapping.items():
             try:
@@ -185,7 +188,48 @@ def process_row(drive, sheets, docs, gmail, header, row, row_index, sheet_name, 
                 value = row[col_index] if len(row) > col_index else ''
                 requests.append({'replaceAllText': {'containsText': {'text': placeholder, 'matchCase': False}, 'replaceText': str(value)}})
             except ValueError:
-                pass
+                print(f"     -> 🟡 ADVERTENCIA: La columna '{column_name}' del script no se encontró en las cabeceras de la hoja. Se omitirá este campo.")
+
+    # --- INICIO DE LÓGICA ESPECIAL PARA ANEXOS (AHORA PARA MÚLTIPLES HOJAS) ---
+    sheets_con_reglas_especiales = ['ActaSalientePaga', 'ActaEntrantePaga', 'ActaMáximaAutoridadPaga']
+    if sheet_name in sheets_con_reglas_especiales:
+        print(f"     -> Aplicando reglas especiales de anexos para '{sheet_name}'...")
+        
+        # Lógica para Anexo VI
+        try:
+            anexo_vi_col_index = header.index('Anexo_VI')
+            anexo_vi_value = row[anexo_vi_col_index] if len(row) > anexo_vi_col_index else ''
+            
+            if anexo_vi_value.strip():
+                # Si hay contenido, se reemplaza y se añade la nueva línea
+                replacement_text = f"{anexo_vi_value}\nVER ANEXO 6"
+            else:
+                # Si no hay contenido, se borra el marcador
+                replacement_text = ""
+            
+            requests.append({'replaceAllText': {'containsText': {'text': '{{anexoVI}}', 'matchCase': False}, 'replaceText': replacement_text}})
+            print("     -> Regla para {{anexoVI}} preparada.")
+        except ValueError:
+            # Esta advertencia es normal si una de las hojas no tiene la columna 'Anexo_VI'
+            print(f"     -> 🟡 Info: No se encontró la columna 'Anexo_VI' en '{sheet_name}'. No se procesará {{anexoVI}}.")
+
+        # Lógica para Anexo VII
+        try:
+            anexo_vii_col_index = header.index('Anexos_VII')
+            anexo_vii_value = row[anexo_vii_col_index] if len(row) > anexo_vii_col_index else ''
+            
+            if anexo_vii_value.strip().lower() == 'no aplica' or not anexo_vii_value.strip():
+                replacement_text = ""
+            else:
+                replacement_text = f"Anexo Séptimo: Otros anexos del acta: {anexo_vii_value}"
+            
+            requests.append({'replaceAllText': {'containsText': {'text': '{{anexoVII}}', 'matchCase': False}, 'replaceText': replacement_text}})
+            print("     -> Regla para {{anexoVII}} preparada.")
+        except ValueError:
+            # Esta advertencia es normal si una de las hojas no tiene la columna 'Anexos_VII'
+            print(f"     -> 🟡 Info: No se encontró la columna 'Anexos_VII' en '{sheet_name}'. No se procesará {{anexoVII}}.")
+    # --- FIN DE LÓGICA ESPECIAL ---
+
     # Reemplazos de Anexos (lógica común para todas las hojas)
     for placeholder, column_name in ANEXOS_MAPPING.items():
         try:
@@ -194,76 +238,100 @@ def process_row(drive, sheets, docs, gmail, header, row, row_index, sheet_name, 
             requests.append({'replaceAllText': {'containsText': {'text': placeholder, 'matchCase': False}, 'replaceText': str(value)}})
         except ValueError:
             requests.append({'replaceAllText': {'containsText': {'text': placeholder, 'matchCase': False}, 'replaceText': ''}})
+    
     if requests:
         try:
             docs.documents().batchUpdate(documentId=new_doc_id, body={'requests': requests}).execute()
-            print('   -> ✏️ Documento completado con los datos.')
+            print('     -> ✏️ Documento completado con los datos.')
         except Exception as e:
-            print(f"   -> ❌ Error al actualizar el documento: {e}")
+            print(f"     -> ❌ Error al actualizar el documento: {e}")
+
     new_link = f'https://docs.google.com/document/d/{new_doc_id}/edit'
     user_email = row[header.index('email')] if 'email' in header and len(row) > header.index('email') else None
+    
     if user_email:
         send_email(gmail, user_email, None, f"Nuevo Documento Generado: {new_doc_title}", "Se ha generado un nuevo documento.", new_link)
+    
     try:
         link_col_index = header.index('LinkDocumento')
         link_col_letter = to_column_name(link_col_index)
         update_range = f"'{sheet_name}'!{link_col_letter}{row_index}"
         sheets.spreadsheets().values().update(spreadsheetId=SPREADSHEET_ID, range=update_range, valueInputOption='USER_ENTERED', body={'values': [[new_link]]}).execute()
-        print(f"   -> 🔗 Enlace actualizado en la celda {link_col_letter}{row_index} de la hoja '{sheet_name}'.")
+        print(f"     -> 🔗 Enlace actualizado en la celda {link_col_letter}{row_index} de la hoja '{sheet_name}'.")
     except ValueError:
-        print("   -> ❌ Error: No se encontró la columna 'LinkDocumento' para actualizar el enlace.")
+        print("     -> ❌ Error: No se encontró la columna 'LinkDocumento' para actualizar el enlace.")
 
 def main():
-    if not all([SPREADSHEET_ID, SHEET_NAMES, TEMPLATE_IDS, FOLDER_IDS]):
-        print("❌ Error Crítico: Faltan variables en .env.")
-        return
-    if not (len(SHEET_NAMES) == len(TEMPLATE_IDS) == len(FOLDER_IDS)):
-        print("❌ Error Crítico: El número de hojas, plantillas y carpetas en .env no coincide.")
-        return
-    try:
-        drive, sheets, docs, gmail = autenticar_google()
-        print('✅ Autenticación exitosa. Iniciando monitoreo...')
-        last_processed_rows = {}
-        for name in SHEET_NAMES:
-            try:
-                result = sheets.spreadsheets().values().get(spreadsheetId=SPREADSHEET_ID, range=f"'{name}'").execute()
-                rows = result.get('values', [])
-                last_processed_rows[name] = len([row for row in rows if row and any(row)])
-                print(f'- Monitoreando "{name}" a partir de la fila {last_processed_rows[name] + 1}.')
-            except HttpError as e:
-                print(f"   -> ❌ Error al inicializar la hoja '{name}': {e}. Será omitida.")
-        while True:
-            time.sleep(MONITOR_INTERVAL_SECONDS)
-            print("\n...Buscando actualizaciones...")
-            for i, sheet_name in enumerate(SHEET_NAMES):
-                if sheet_name not in last_processed_rows: continue
-                template_id, folder_id = TEMPLATE_IDS[i], FOLDER_IDS[i]
+    """Bucle principal con reinicio automático en caso de error."""
+    while True:  # Bucle externo para reiniciar el script si falla
+        try:
+            if not all([SPREADSHEET_ID, SHEET_NAMES, TEMPLATE_IDS, FOLDER_IDS]):
+                print("❌ Error Crítico: Faltan variables en .env.")
+                return
+
+            if not (len(SHEET_NAMES) == len(TEMPLATE_IDS) == len(FOLDER_IDS)):
+                print("❌ Error Crítico: El número de hojas, plantillas y carpetas en .env no coincide.")
+                return
+
+            drive, sheets, docs, gmail = autenticar_google()
+            print('✅ Autenticación exitosa. Iniciando monitoreo...')
+            last_processed_rows = {}
+
+            for name in SHEET_NAMES:
                 try:
+                    result = sheets.spreadsheets().values().get(spreadsheetId=SPREADSHEET_ID, range=f"'{name}'").execute()
+                    rows = result.get('values', [])
+                    last_processed_rows[name] = len([row for row in rows if row and any(row)])
+                    print(f'- Monitoreando "{name}" a partir de la fila {last_processed_rows[name] + 1}.')
+                except HttpError as e:
+                    print(f"    -> ❌ Error al inicializar la hoja '{name}': {e}. Será omitida.")
+
+            while True:
+                time.sleep(MONITOR_INTERVAL_SECONDS)
+                print("\n...Buscando actualizaciones...")
+                for i, sheet_name in enumerate(SHEET_NAMES):
+                    if sheet_name not in last_processed_rows:
+                        continue
+                    template_id, folder_id = TEMPLATE_IDS[i], FOLDER_IDS[i]
+                    
                     result = sheets.spreadsheets().values().get(spreadsheetId=SPREADSHEET_ID, range=f"'{sheet_name}'").execute()
                     all_rows = result.get('values', [])
                     current_row_count = len([row for row in all_rows if row and any(row)])
+
                     if current_row_count > last_processed_rows[sheet_name]:
                         print(f'\n✨ Detectadas {current_row_count - last_processed_rows[sheet_name]} filas nuevas en "{sheet_name}". Esperando {DELAY_AFTER_DETECTION_SECONDS}s...')
                         time.sleep(DELAY_AFTER_DETECTION_SECONDS)
                         header = [h.strip() for h in all_rows[0]] if all_rows else []
+                        
+                        # --- LÍNEA DE DEPURACIÓN AÑADIDA ---
+                        print(f"DEBUG: Cabeceras leídas de '{sheet_name}': {header}")
+                        # ----------------------------------------------
+                        
                         if 'LinkDocumento' not in header:
-                            print(f"   -> ❌ Error: Falta la columna 'LinkDocumento' en '{sheet_name}'.")
+                            print(f"    -> ❌ Error: Falta la columna 'LinkDocumento' en '{sheet_name}'.")
                             continue
+                        
                         start_index = last_processed_rows[sheet_name]
                         rows_to_process = all_rows[start_index:current_row_count]
+                        
                         for j, row in enumerate(rows_to_process):
                             row_index_in_sheet = start_index + j + 1
-                            if not row or not any(row): continue
-                            if not (row[header.index('LinkDocumento')] if len(row) > header.index('LinkDocumento') else None):
+                            if not row or not any(row):
+                                continue
+                            
+                            link_documento_cell = row[header.index('LinkDocumento')] if len(row) > header.index('LinkDocumento') else ''
+                            if not link_documento_cell.strip():
                                 process_row(drive, sheets, docs, gmail, header, row, row_index_in_sheet, sheet_name, template_id, folder_id)
+                        
                         last_processed_rows[sheet_name] = current_row_count
                         print(f'\n✅ Lote de "{sheet_name}" procesado.')
-                except HttpError as e:
-                    print(f"   -> ❌ Error de API al leer '{sheet_name}': {e}")
-    except FileNotFoundError:
-        print("Error: No se encontró 'credentials.json'.")
-    except Exception as e:
-        print(f"Ocurrió un error inesperado: {e}")
+
+        except FileNotFoundError:
+            print("Error: No se encontró 'credentials.json'. El script se detendrá.")
+            break
+        except Exception as e:
+            print(f"--- ⚠️ Ocurrió un error: {e}. Reiniciando el script en {MONITOR_INTERVAL_SECONDS} segundos... ---")
+            time.sleep(MONITOR_INTERVAL_SECONDS)
 
 if __name__ == '__main__':
     main()
