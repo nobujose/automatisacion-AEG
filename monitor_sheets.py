@@ -30,7 +30,7 @@ ENTRANTE_MAXIMA_AUTORIDAD_MAPPING = {
     'nombreServidorEntrante': '{{nombreservidorentra}}',
     'cedulaServidorEntrante': '{{CIservidorentra}}',
     'profesionServidorEntrante': '{{profesionentra}}',
-    'denominacionCargo': '{{cargoentra}}',
+    'denominacionCargo': '{{denominacion}}',
     'designacionServidorEntrante': '{{designacionentra}}',
     'nombreServidorSaliente': '{{nombreservidorsaliente}}',
     'cedulaServidorSaliente': '{{CIservidorsaliente}}',
